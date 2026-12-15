@@ -41,7 +41,8 @@ class names and arguments) and fixes bugs.
 ### Updates
 
 - The coefficients of the C3/C4 Competition model have been updated to the values used
-  in the published manuscript presenting the model {cite:t}`lavergne:2026a`.
+  in the published manuscript presenting the model {cite:t}`lavergne:2026a`. With
+  publication, this model is no longer considered experimental.
 
 ### API changes
 
