@@ -8,7 +8,6 @@ import numpy as np
 from numpy.typing import NDArray
 
 from pyrealm.constants import C3C4Const
-from pyrealm.core.experimental import warn_experimental
 from pyrealm.core.utilities import check_input_shapes, summarize_attrs
 from pyrealm.core.xarray import ArrayType, get_common_dims, xarray_inputs
 
@@ -181,8 +180,6 @@ class C3C4Competition:
     #      - Axis argument to aggregate values along a time axis?
     #        nansum for gpp  and nanmean for  DeltaC13/4_alone.
 
-    __experimental__ = True
-
     def __init__(
         self,
         gpp_c3: ArrayType[np.floating],
@@ -192,8 +189,6 @@ class C3C4Competition:
         cropland: ArrayType[np.bool],
         c3c4_const: C3C4Const = C3C4Const(),
     ):
-        warn_experimental("C3C4Competition")
-
         # Convert any xarray inputs
         self.dims = get_common_dims(gpp_c3, gpp_c4, treecover, below_t_min, cropland)
         gpp_c3 = xarray_inputs(gpp_c3, dims=self.dims)
