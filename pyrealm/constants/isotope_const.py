@@ -13,7 +13,7 @@ class IsotopesConst(ConstantsClass):
     carbon isotope discrimination from P Model instances.
 
     * For C4 plants, the coefficients for calculating isotopic discrimination are taken
-      from :cite:t:`lavergne:2022a`. The class also provides an alternative, but
+      from :cite:t:`lavergne:2026a`. The class also provides an alternative, but
       currently implemented, parameterisation using coefficients taken from
       :cite:t:`voncaemmerer:2014a`.
     * For C3 plants, the coefficients for calculating isotopic discrimination are taken

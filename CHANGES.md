@@ -38,6 +38,12 @@ class names and arguments) and fixes bugs.
   broadcasting of compatible arrays internally rather than requiring users to get all
   inputs into the same shape.
 
+### Updates
+
+- The coefficients of the C3/C4 Competition model have been updated to the values used
+  in the published manuscript presenting the model {cite:t}`lavergne:2026a`. With
+  publication, this model is no longer considered experimental.
+
 ### API changes
 
 There are wide changes to the structure of the experimental `demography` module,

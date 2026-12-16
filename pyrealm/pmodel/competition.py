@@ -8,7 +8,6 @@ import numpy as np
 from numpy.typing import NDArray
 
 from pyrealm.constants import C3C4Const
-from pyrealm.core.experimental import warn_experimental
 from pyrealm.core.utilities import check_input_shapes, summarize_attrs
 from pyrealm.core.xarray import ArrayType, get_common_dims, xarray_inputs
 
@@ -82,12 +81,10 @@ def calculate_tree_proportion(
                     TC(\text{GPP}_{C3}) = a \cdot \text{GPP}_{C3} ^ b - c
                 \]
 
-    with parameters set in the `const` instance (:math:`a`,
-    :attr:`~pyrealm.constants.competition_const.C3C4Const.gpp_to_tc_a`; :math:`b`,
-    :attr:`~pyrealm.constants.competition_const.C3C4Const.gpp_to_tc_b`; :math:`c`,
-    :attr:`~pyrealm.constants.competition_const.C3C4Const.gpp_to_tc_c`). The proportion
-    of GPP from C3 trees (:math:`h`) is then estimated using the predicted tree cover in
-    locations relative to a threshold GPP value (:math:`\text{GPP}_{CLO}`,
+    with parameters set in the `const` instance (:math:`a,b,c`,
+    :attr:`~pyrealm.constants.competition_const.C3C4Const.gpp_to_tree_cover`). The
+    proportion of GPP from C3 trees (:math:`h`) is then estimated using the predicted
+    tree cover in locations relative to a threshold GPP value (:math:`\text{GPP}_{CLO}`,
     :attr:`~pyrealm.constants.competition_const.C3C4Const.c3_forest_closure_gpp`) above
     which canopy closure occurs. The value of :math:`h` is clamped in :math:`[0, 1]`:
 
@@ -112,13 +109,9 @@ def calculate_tree_proportion(
 
     gppc3 = xarray_inputs(gppc3)
 
-    prop_trees = (
-        c3c4_const.gpp_to_tc_a * np.power(gppc3, c3c4_const.gpp_to_tc_b)
-        + c3c4_const.gpp_to_tc_c
-    ) / (
-        c3c4_const.gpp_to_tc_a
-        * np.power(c3c4_const.c3_forest_closure_gpp, c3c4_const.gpp_to_tc_b)
-        + c3c4_const.gpp_to_tc_c
+    a, b, c = c3c4_const.gpp_to_tree_cover
+    prop_trees = (a * np.power(gppc3, b) + c) / (
+        a * np.power(c3c4_const.c3_forest_closure_gpp, b) + c
     )
     prop_trees = np.clip(prop_trees, 0, 1)
 
@@ -129,7 +122,7 @@ class C3C4Competition:
     r"""Implementation of the C3/C4 competition model.
 
     This class provides an implementation of the calculations of C3/C4 competition,
-    described by :cite:t:`lavergne:2020a`. The key inputs ``ggp_c3`` and ``gpp_c4`` are
+    described by :cite:t:`lavergne:2026a`. The key inputs ``ggp_c3`` and ``gpp_c4`` are
     gross primary productivity (GPP) estimates for C3 or C4 pathways `alone`  using the
     :class:`~pyrealm.pmodel.pmodel.PModel`
 
@@ -187,8 +180,6 @@ class C3C4Competition:
     #      - Axis argument to aggregate values along a time axis?
     #        nansum for gpp  and nanmean for  DeltaC13/4_alone.
 
-    __experimental__ = True
-
     def __init__(
         self,
         gpp_c3: ArrayType[np.floating],
@@ -198,8 +189,6 @@ class C3C4Competition:
         cropland: ArrayType[np.bool],
         c3c4_const: C3C4Const = C3C4Const(),
     ):
-        warn_experimental("C3C4Competition")
-
         # Convert any xarray inputs
         self.dims = get_common_dims(gpp_c3, gpp_c4, treecover, below_t_min, cropland)
         gpp_c3 = xarray_inputs(gpp_c3, dims=self.dims)

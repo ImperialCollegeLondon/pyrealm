@@ -108,7 +108,7 @@ class CarbonIsotopes:
 
         In this method, :math:`\delta\ce{^{13}C}` is calculated from optimal
         :math:`\chi` using an empirical relationship estimated by
-        :cite:p:`lavergne:2022a`.
+        :cite:p:`lavergne:2026a`.
 
         Examples:
             >>> import numpy as np
