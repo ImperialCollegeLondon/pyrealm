@@ -14,7 +14,7 @@ from pyrealm.core.calendar import Calendar
 from pyrealm.core.pressure import calculate_patm
 from pyrealm.core.time_series import broadcast_time
 from pyrealm.core.utilities import check_input_shapes
-from pyrealm.core.xarray import ArrayType, get_common_dims, xarray_inputs
+from pyrealm.core.xarray import ArrayType, xarray_inputs
 from pyrealm.splash.evap import DailyEvaporativeFluxes
 from pyrealm.splash.solar import DailySolarFluxes
 
@@ -42,10 +42,10 @@ class SplashModel:
 
     The inputs to a SplashModel are expected to be arrays with time varying along the
     first dimension. Other dimensions represent observations at sites on a particular
-    date.  The ``dates`` argument is expected to be a Calendar object with the same
-    length as the first dimension.    If xarray inputs are used, ``dates`` should also
-    be initialised using xarray inputs to ensure that the time dimension is set
-    correctly.
+    date. The ``dates`` argument is expected to be a Calendar object with the same
+    length as the first dimension. For xarray inputs, the calendar dimension takes
+    precedence. If the calendar was built from NumPy dates, a dimension named
+    ``time`` is used first when present.
 
     The main use of the SplashModel object is then to calculate the expected actual
     evapotranspiration (AET), soil moisture and runoff across the time series:
@@ -115,14 +115,12 @@ class SplashModel:
         elif shortwave_radiation is not None:
             radiation_input = shortwave_radiation
 
-        # Ensure first dimension is time if dates is also initialised with xarray
-        self.dims = get_common_dims(
+        self.dims = dates.get_time_first_dims(
             elevation,
             latitude,
             temperature,
             precipitation,
             radiation_input,
-            init_dims=dates.dims,
         )
         # Convert array inputs to numpy
         (elevation, latitude, temperature, precipitation, radiation_input) = (

@@ -10,7 +10,7 @@ It is possible that this could be replaced with xarray dt accessors if pyrealm a
 xarray data structures.
 """
 
-from collections.abc import Generator, Sized
+from collections.abc import Generator, Hashable, Sized
 from dataclasses import dataclass
 from typing import Any
 
@@ -102,6 +102,18 @@ class Calendar(Sized):
         self.julian_day = (dateday - dateyear + 1).astype("int")
         self.days_in_year = (startnext - dateyear).astype("int")
         self.n_dates = len(self.dates)
+
+    def get_time_first_dims(self, *arrays: ArrayType) -> list[Hashable]:
+        """Collect input dimensions with the calendar dimension first.
+
+        For a NumPy calendar, use the conventional name ``time`` if present.
+        Keep the order of all other dimensions as encountered.
+        """
+        dims = get_common_dims(*arrays, init_dims=self.dims.copy())
+        if not self.dims and "time" in dims:
+            dims.remove("time")
+            dims.insert(0, "time")
+        return dims
 
     def __iter__(self) -> Generator[CalendarDay, Any, Any]:
         """Yield each date in the Calendar in sequence."""

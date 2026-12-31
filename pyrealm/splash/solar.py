@@ -27,7 +27,7 @@ from pyrealm.core.solar import (
     calculate_transmissivity,
 )
 from pyrealm.core.utilities import check_input_shapes
-from pyrealm.core.xarray import ArrayType, get_common_dims, xarray_inputs
+from pyrealm.core.xarray import ArrayType, xarray_inputs
 
 
 class DailySolarFluxes:
@@ -55,8 +55,9 @@ class DailySolarFluxes:
     :attr:`~pyrealm.constants.core_const.CoreConst.net_longwave_radiation_coef_sf`.
 
     The first dimension for the array inputs must correspond to the length of the time
-    series passed in using the ``dates`` argument. If xarray inputs are used, ``dates``
-    should also be initialised using xarray inputs to ensure this.
+    series passed in using the ``dates`` argument. For xarray inputs, the calendar
+    dimension comes first. With NumPy dates, a dimension named ``time`` is used first
+    when present.
 
     Args:
         latitude: The Latitude of observations (degrees)
@@ -130,7 +131,9 @@ class DailySolarFluxes:
             radiation_input = shortwave_radiation
 
         # Convert any xr.DataArrays to numpy arrays
-        self.dims = get_common_dims(latitude, elevation, temperature, radiation_input)
+        self.dims = dates.get_time_first_dims(
+            latitude, elevation, temperature, radiation_input
+        )
         latitude, elevation, temperature, radiation_input = xarray_inputs(
             latitude, elevation, temperature, radiation_input, dims=self.dims
         )
